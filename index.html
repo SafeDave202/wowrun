@@ -8,7 +8,12 @@
   :root{--gold:#e2b23a;--gold2:#f6d36b;--night:#0e1726;--navy:#16233a;--cream:#f6efe2;--wow:#ff4f7b;--teal:#2a9d8f}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--night);color:var(--cream);font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-  #wrap{position:relative;max-width:960px;margin:0 auto}
+  #wrap{position:relative;width:100%;max-width:min(1700px,calc((100vh - 16px)*960/420));margin:0 auto}
+  .coarse #wrap{max-width:min(1700px,calc((100vh - 90px)*960/420))}
+  #touch{max-width:min(1700px,calc((100vh - 16px)*960/420))!important}
+  .panel{font-size:clamp(13px,1.1vw,17px)}
+  #wrap:fullscreen{max-width:none;display:flex;align-items:center;background:#0e1726}
+  #wrap:fullscreen canvas{width:min(100vw,calc(100vh*960/420));margin:auto}
   canvas{display:block;width:100%;aspect-ratio:960/420;background:#0e1726}
   .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,23,38,.78);backdrop-filter:blur(2px)}
   .ov.show{display:flex}
@@ -73,6 +78,8 @@
       <button class="ghost" id="btnKeys">Steuerung</button>
       <button class="ghost" id="btnMute">🔊 Ton: an</button>
       <button class="ghost" id="btnFas" style="display:none">Fasnacht: an</button>
+      <button class="ghost" id="btnMusic">🎵 Musik: aus</button>
+      <button class="ghost" id="btnFull">⛶ Vollbild</button>
     </div>
     <div class="tiny" id="hint">Psst. Nicht alles steht in der Anleitung.</div>
   </div></div>
@@ -242,11 +249,11 @@ const ACH=[
 let achs=new Set(store.get('wowrun_ach',[]));
 function unlock(id){if(achs.has(id))return;achs.add(id);store.set('wowrun_ach',[...achs]);const a=ACH.find(a=>a[0]===id);if(a){SFX.ach();if(S&&S.toasts&&state==='play')toast('🏅 Abzeichen: '+a[1],COL.gold2);else toastMenu('🏅 Abzeichen: '+a[1])}}
 const CHARS={
-  raphi:{name:'Raphi',sub:'Der Bergsteiger',l1:'Doppelsprung',l2:'X: Eispickel werfen',jumps:2,cd:2.0,skill:'PICKEL'},
-  dom:{name:'Dom',sub:'Der Golfer',l1:'Golfschlag, gerade und hart',l2:'X: Fore!',jumps:1,cd:2.2,skill:'GOLF'},
-  du:{name:'Du',board:'Team',sub:'Das WOW-Team',l1:'Dein Look, dein Name',l2:'X: Zimmerkarte werfen',jumps:1,cd:1.6,skill:'ZIMMERKARTE'},
-  drucker:{name:'Der Drucker',sub:'Rache ist süss',l1:'Schiesst Papier, schnell',l2:'X: Ausdrucken',jumps:1,cd:0.9,skill:'DRUCK',need:['printers',10],hint:'Besiege 10 Drucker'},
-  peter:{name:'Peter R.',sub:'Der Stammgast',l1:'Beschwerde: alles flieht',l2:'X: Ich will den Manager!',jumps:1,cd:8,skill:'BESCHWERDE',need:['peterHits',25],hint:'Lass dich 25x von Peter R. nerven'}
+  raphi:{name:'Raphi',sub:'Der Bergsteiger',l1:'Doppelsprung (der zweite ist kürzer)',l2:'X: Eispickel werfen',jumps:2,cd:2.0,skill:'PICKEL'},
+  dom:{name:'Dom',sub:'Der Golfer',l1:'Mulligan: ein Fehler pro Lauf ist gratis',l2:'X: Fore!',jumps:1,cd:2.2,skill:'GOLF'},
+  du:{name:'Du',board:'Team',sub:'Das WOW-Team',l1:'Trinkgeld-Magnet: Münzen fliegen zu dir',l2:'X: Zimmerkarte werfen',jumps:1,cd:1.6,skill:'ZIMMERKARTE'},
+  drucker:{name:'Der Drucker',sub:'Rache ist süss',l1:'Papier tut ihm nichts',l2:'X: Ausdrucken',jumps:1,cd:0.9,skill:'DRUCK',need:['printers',10],hint:'Besiege 10 Drucker'},
+  peter:{name:'Peter R.',sub:'Der Stammgast',l1:'Beschwerde: alles flieht (selten)',l2:'X: Ich will den Manager!',jumps:1,cd:12,skill:'BESCHWERDE',need:['peterHits',25],hint:'Lass dich 25x von Peter R. nerven'}
 };
 const LOOK_OPTS={hair:['#2b1b10','#6b3e1f','#c58a3e','#e8d29a','#9aa0a6','#b5322d'],shirt:['#ff4f7b','#2a9d8f','#16233a','#e2b23a','#5c6bc0','#f6efe2'],skin:['#f6d5b8','#f1c7a1','#d9a47a','#a8704a','#6e4428']};
 let look=Object.assign({hair:'#2b1b10',shirt:'#ff4f7b',skin:'#f1c7a1',cap:false,long:false},store.get('wowrun_look',{}));
@@ -526,7 +533,7 @@ function jumpPress(){
   if(S.ev&&S.ev.type==='pong'&&S.ev.phase==='play'){pongHit();return}
   const p=S.p,maxJ=CHARS[S.char].jumps+(S.char==='raphi'&&CHEAT.gipfel?1:0);
   if(p.onGround||(p.coyote>0&&p.jumps===0)){p.vy=-830;p.onGround=false;p.coyote=0;p.jumps=1;SFX.jump()}
-  else if(p.jumps<maxJ){p.vy=-720;p.jumps++;SFX.jump();burst(p.x+17,p.y+p.h,'#fff',6,120)}
+  else if(p.jumps<maxJ){p.vy=-630;p.jumps++;SFX.jump();burst(p.x+17,p.y+p.h,'#fff',6,120)}
   else S.jumpBuf=0.14;
 }
 function duckPress(){
@@ -548,7 +555,7 @@ function skill(){
   else if(ch==='drucker'){S.proj.push(golf?{type:'sheet',x:p.x+34,y:p.y+30,vx:520,vy:-520,g:1100,r:7,lob:1}:{type:'sheet',x:p.x+34,y:p.y+40,vx:820,vy:0,g:0,r:7});S.cool=golf?0.6:0.9;SFX.print()}
   else if(ch==='peter'){let n=0;for(const o of S.obs)if(o.x<W&&!o.dead){o.dead=true;n++;burst(o.x+o.w/2,o.y+o.h/2,'#ffb3c4',10,200)}
     if(S.ev&&S.ev.type==='boss'&&!S.ev.leaving)bossHurt(1,S.ev.x+40,S.ev.y+30);
-    addCash(10*n,p.x,p.y-20);toast('Peter R.: "'+pick(['Ich will den Manager!','Das ist eine Frechheit!','Ich schreibe eine Bewertung!','Wissen Sie, wer ich bin?'])+'"','#ffb3c4');S.cool=8}
+    addCash(10*n,p.x,p.y-20);toast('Peter R.: "'+pick(['Ich will den Manager!','Das ist eine Frechheit!','Ich schreibe eine Bewertung!','Wissen Sie, wer ich bin?'])+'"','#ffb3c4');S.cool=12}
   SFX.shot();
 }
 
@@ -591,7 +598,8 @@ const hit=(a,b,m=4)=>a.x+m<b.x+b.w&&a.x+a.w-m>b.x&&a.y+m<b.y+b.h&&a.y+a.h-m>b.y;
 // tödliche Treffer: seitlich 8px Gnade, vertikal 4px
 const hitL=(a,b)=>a.x+8<b.x+b.w&&a.x+a.w-8>b.x&&a.y+4<b.y+b.h&&a.y+a.h-3>b.y;
 const STOMPABLE=['printer','peter','suitcase','trolley'];
-function die(cause,force){if(S.deadT||(S.inv>0&&!force))return;S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
+function die(cause,force){if(S.deadT||(S.inv>0&&!force))return;
+  if(S.char==='dom'&&!S.mulligan&&cause!=='gap'){S.mulligan=true;S.inv=1.6;S.shake=0.25;SFX.bad();toast('MULLIGAN! Dom darf nochmal schlagen.',COL.gold2);return}S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
 function update(dt){
   S.t+=dt;
   for(const tt of S.toasts)tt.t-=dt;S.toasts=S.toasts.filter(t=>t.t>0);if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
@@ -667,6 +675,7 @@ function update(dt){
     if(o.type==='peter'){if(stomp){p.vy=-650;o.dead=true;addCash(100,o.x,o.y);toast('Beschwerde erledigt. +CHF 100',COL.gold2);SFX.stomp()}
       else{o.dead=true;S.peterHits++;stats.peterHits++;saveStats();S.cash=Math.max(0,S.cash-50);S.slowT=1;toast('Peter R.: "'+o.line+'" -CHF 50','#ffb3c4');SFX.bad();SFX.hmpf();
         if(stats.peterHits===25){unlock('peter25');setTimeout(()=>toast('Neue Figur freigeschaltet: PETER R.!',COL.wow),800)}}continue}
+    if(o.type==='paper'&&S.char==='drucker'){o.dead=true;addCash(5,o.x,o.y);SFX.print();continue}
     if(o.type==='pingpong'&&!o.lethal){o.dead=true;addCash(11,o.x,o.y);SFX.coin();continue}
     if((o.type==='suitcase'||o.type==='trolley')&&stomp){p.vy=-560;p.y=o.y-p.h;SFX.thud();burst(p.x+17,o.y,'#fff',5,90);continue}
     die(o.type);
@@ -675,6 +684,7 @@ function update(dt){
 
   // Items
   for(const it of S.items){it.x-=(sp+(it.type==='guest'?-sp*0.45:0))*dt;
+    if(S.char==='du'&&(it.type==='coin'||it.type==='note')){const dx=(p.x+17)-(it.x+it.w/2),dy=(p.y+p.h/2)-(it.y+it.h/2),d=Math.hypot(dx,dy);if(d<120&&d>1){it.x+=dx/d*520*dt;it.y+=dy/d*520*dt}}
     if(it.type==='dave'){it.ft-=dt;if(it.ft<=0&&it.x<W){it.ft=rand(0.7,1.3);S.flash=0.06}}
     if(it.got||!hit(p,it,0))continue;it.got=true;
     if(it.type==='coin'){addCash(fasnacht()?10:5,it.x,it.y);SFX.coin();burst(it.x+9,it.y+9,'#dfe6ee',5,100)}
@@ -825,7 +835,7 @@ function drawHUD(){
   if(S.cheat){X.font='16px system-ui';X.fillText('🥸',bx,61)}
   // nächstes Ziel
   const nt=S.targets.find(t=>!t.passed);if(nt){X.font='700 12px system-ui';X.fillStyle='rgba(255,255,255,.75)';X.fillText('Nächstes Ziel: '+nt.label+' '+chf(nt.score),22,78)}
-  const ch=CHARS[S.char],sw=110,cd=S.ev&&S.ev.type==='golf'?0.6:(S.char==='dom'&&CHEAT.fore?0.25:ch.cd),frac=1-Math.max(0,S.cool)/cd;
+  const ch=CHARS[S.char],sw=150,cd=S.ev&&S.ev.type==='golf'?0.6:(S.char==='dom'&&CHEAT.fore?0.25:ch.cd),frac=1-Math.max(0,S.cool)/cd;
   X.fillStyle='rgba(0,0,0,.45)';rr(W-sw-20,20,sw,22,8);X.fillStyle=frac>=1?COL.gold2:'#6c7a93';if(sw*Math.min(1,frac)>16)rr(W-sw-20,20,sw*Math.min(1,frac),22,8);
   X.fillStyle=frac>=1?'#1a1200':'#fff';X.font='800 12px system-ui';X.fillText(ch.skill+' [X]',W-sw-10,36);
   drawIconBtn(W-52,52,muted?'🔇':'🔊');drawIconBtn(W-92,52,paused?'▶':'⏸')
@@ -835,7 +845,12 @@ function drawHUD(){
 }
 
 let bgOff=0,menuT=0;
+let RK=1;
+function fitCanvas(){const r=C.getBoundingClientRect();const k=Math.min(3,Math.max(1,r.width*(window.devicePixelRatio||1)/W));if(Math.abs(k-RK)>0.01||C.width!==Math.round(W*k)){RK=k;C.width=Math.round(W*k);C.height=Math.round(H*k)}}
+addEventListener('resize',fitCanvas);document.addEventListener('fullscreenchange',()=>setTimeout(fitCanvas,50));
+function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else($('#wrap').requestFullscreen||$('#wrap').webkitRequestFullscreen).call($('#wrap'))}catch(e){}}
 function render(){
+  X.setTransform(RK,0,0,RK,0,0);
   const night=isNight(),t=S?S.t:menuT,play=S&&state!=='menu';
   X.save();if(S&&S.shake>0)X.translate(rand(-6,6),rand(-6,6));
   const off=play?S.dist:bgOff;
@@ -957,6 +972,7 @@ document.querySelectorAll('#lvRow [data-lv]').forEach(b=>b.onclick=()=>{level=b.
 $('#btnTrain').onclick=()=>show('trainOv');$('#trainBack').onclick=()=>show('menu');
 document.querySelectorAll('#trainBtns [data-ev]').forEach(b=>b.onclick=()=>{const nm=myName();if(!nm){show('menu');$('#name').focus();$('#name').placeholder='ERST NAME!';return}trainEv=b.dataset.ev;const keep=mode;mode='train';startGame();mode=keep});
 function startGame(char){
+  musicStart();
   if(char){if(!charUnlocked(char))return;charSel=char;store.set('wowrun_char',char)}
   const nm=myName();
   if(/^PETER ?R(\.|OBERTS)?$/.test(nm)){toastMenu('Leider ausgebucht. Für immer.');return}
@@ -982,7 +998,30 @@ $('#btnCopy').onclick=async()=>{const e=boardCache.find(x=>x.id===lastEntryId);i
   try{await navigator.clipboard.writeText(txt);$('#btnCopy').textContent='✅ Kopiert, ab in den Chat!'}catch(err){$('#btnCopy').textContent='Kopieren ging nicht. Screenshot!'}
   setTimeout(()=>$('#btnCopy').textContent='📋 Ergebnis kopieren',2500)};
 const setMuteLabel=()=>$('#btnMute').textContent=(muted?'🔇 Ton: aus':'🔊 Ton: an');setMuteLabel();
-function toggleMute(){muted=!muted;store.set('wowrun_mute',muted);setMuteLabel();if(!muted)SFX.coin()}
+function toggleMute(){muted=!muted;store.set('wowrun_mute',muted);setMuteLabel();if(!muted){SFX.coin();musicStart()}else musicStop()}
+/* ---------- Musik: ruhiger Lo-Fi-Loop, 84 bpm ---------- */
+let musicOn=store.get('wowrun_music',false),MUS=null;
+const mf=n=>440*Math.pow(2,(n-69)/12);
+const CHORDS=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];// Fmaj7 Em7 Dm7 Cmaj7
+const MEL=[72,74,76,79,81,79,76,74];
+function mTone(f,t,d,type,v,dest,att=0.02){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+0.05)}
+function mHat(t,v,dest){if(!noiseBuf)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+0.08)}
+function musicStep(i,t){const STEP=60/84/2,bar=Math.floor(i/8)%4,st=i%8,ch=CHORDS[bar],d=MUS.out;
+  if(st===0)ch.forEach((n,k)=>mTone(mf(n),t+k*0.012,STEP*8.2,'triangle',0.05,d,0.35));
+  if(st===0||st===5)mTone(mf(ch[0]-12),t,STEP*2.6,'sine',0.13,d,0.02);
+  if(st%2===1)mHat(t+0.03,0.025,d);
+  if(st===2||st===6)mHat(t,0.012,d);
+  const r=hash(i*13+7);if(r>0.62&&(st===1||st===3||st===6))mTone(mf(MEL[Math.floor(r*997)%MEL.length]),t,STEP*1.8,'sine',0.045,d,0.01)}
+function musicStart(){if(!musicOn||muted||MUS)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*0.5,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.6,AC.currentTime+2.5);lp.connect(g);g.connect(AC.destination);
+  MUS={out:lp,g,next:AC.currentTime+0.15,i:0,timer:null};
+  MUS.timer=setInterval(()=>{if(!MUS)return;while(MUS.next<AC.currentTime+0.4){musicStep(MUS.i,MUS.next);MUS.next+=60/84/2;MUS.i++}},90)}catch(e){MUS=null}}
+function musicStop(){if(!MUS)return;const m=MUS;MUS=null;clearInterval(m.timer);try{m.g.gain.cancelScheduledValues(AC.currentTime);m.g.gain.setValueAtTime(m.g.gain.value,AC.currentTime);m.g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.6);setTimeout(()=>m.g.disconnect(),800)}catch(e){}}
+const setMusicLabel=()=>$('#btnMusic').textContent=musicOn?'🎵 Musik: an':'🎵 Musik: aus';
+function toggleMusic(){musicOn=!musicOn;store.set('wowrun_music',musicOn);setMusicLabel();if(musicOn){if(muted)toggleMute();else musicStart()}else musicStop()}
+setMusicLabel();$('#btnMusic').onclick=toggleMusic;$('#btnFull').onclick=toggleFull;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOn)musicStart()});
 $('#btnMute').onclick=toggleMute;
 const setFas=()=>{const b=$('#btnFas');b.style.display=fasUnlocked?'':'none';b.textContent='Fasnacht: '+(fasOn?'an':'aus')};setFas();
 $('#btnFas').onclick=()=>{fasOn=!fasOn;store.set('wowrun_fason',fasOn);setFas();if(fasOn)SFX.gugge()};
@@ -993,10 +1032,10 @@ $('#creditsBack').onclick=()=>show('menu');
 /* ---------- Wer ist wer ---------- */
 const INFO={
  figuren:[
-  ['raphi','Raphi','Mitinhaber und Bergsteiger. Hat immer einen Doppelsprung dabei und wirft mit X den Eispickel. Kennt jeden Gipfel, aber nicht jeden Drucker.'],
-  ['dom','Dom','Mitinhaber und Golfer. Schlägt mit X einen harten, flachen Drive. Wenn er trifft, dann richtig.'],
-  ['du','Du','Das WOW-Team. Eigener Look, eigenes Namensschild, wirft Zimmerkarten. Anpassen im Menü auf der Karte "Du".'],
-  ['drucker','Der Drucker','Jahrelang gequält, jetzt spielt er selbst. Schiesst Papier im Akkord.','drucker'],
+  ['raphi','Raphi','Mitinhaber und Bergsteiger. Hat immer einen Doppelsprung dabei (der zweite ist etwas kürzer) und wirft mit X den Eispickel. Kennt jeden Gipfel, aber nicht jeden Drucker.'],
+  ['dom','Dom','Mitinhaber und Golfer. Schlägt mit X einen harten, flachen Drive. Hat einen Mulligan: Der erste Fehler pro Lauf ist gratis, ausser beim Sturz vom Dach.'],
+  ['du','Du','Das WOW-Team. Eigener Look, eigenes Namensschild, wirft Zimmerkarten. Trinkgeld-Magnet: Münzen in der Nähe fliegen von selbst zu dir. Anpassen im Menü auf der Karte "Du".'],
+  ['drucker','Der Drucker','Jahrelang gequält, jetzt spielt er selbst. Schiesst Papier im Akkord. Fliegendes Papier prallt an ihm ab und wird zu Geld.','drucker'],
   ['peter','Peter R.','Der Stammgast als Spielfigur. Seine Beschwerde vertreibt alles vom Bildschirm.','peter']],
  gegner:[
   ['o:suitcase','Koffer','Gästegepäck mitten in der Gasse. Drüber springen oder draufhüpfen.'],
@@ -1069,6 +1108,8 @@ addEventListener('keydown',e=>{
   if(k==='x'||k==='X'||k==='Shift')skill();
   if((k==='p'||k==='P'||k==='Escape')&&state==='play')paused=!paused;
   if(k==='m'||k==='M')toggleMute();
+  if(k==='n'||k==='N')toggleMusic();
+  if(k==='f'||k==='F')toggleFull();
 });
 addEventListener('keyup',e=>{const k=e.key;if(k===' '||k==='ArrowUp'||k==='w'||k==='W')keys.jump=false;if(k==='ArrowDown'||k==='s'||k==='S')keys.duck=false});
 function hold(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();down()});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up&&up()}))}
@@ -1086,6 +1127,7 @@ C.addEventListener('pointerup',()=>keys.jump=false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')paused=true});
 
 /* ================= Loop ================= */
+fitCanvas();setTimeout(fitCanvas,300);
 let last=performance.now();
 function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
   if(state==='play'&&S&&!paused)update(dt);else if(state==='over'&&S)update(dt*0.3);
