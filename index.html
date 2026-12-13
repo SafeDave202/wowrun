@@ -250,7 +250,7 @@ let achs=new Set(store.get('wowrun_ach',[]));
 function unlock(id){if(achs.has(id))return;achs.add(id);store.set('wowrun_ach',[...achs]);const a=ACH.find(a=>a[0]===id);if(a){SFX.ach();if(S&&S.toasts&&state==='play')toast('🏅 Abzeichen: '+a[1],COL.gold2);else toastMenu('🏅 Abzeichen: '+a[1])}}
 const CHARS={
   raphi:{name:'Raphi',sub:'Der Bergsteiger',l1:'Doppelsprung (der zweite ist kürzer)',l2:'X: Eispickel werfen',jumps:2,cd:2.0,skill:'PICKEL'},
-  dom:{name:'Dom',sub:'Der Golfer',l1:'Mulligan: ein Fehler pro Lauf ist gratis',l2:'X: Fore!',jumps:1,cd:2.2,skill:'GOLF'},
+  dom:{name:'Dom',sub:'Der Golfer',l1:'Mulligan: ein Fehler gratis, lädt alle 400 m nach',l2:'X: Fore!',jumps:1,cd:2.2,skill:'GOLF'},
   du:{name:'Du',board:'Team',sub:'Das WOW-Team',l1:'Trinkgeld-Magnet: Münzen fliegen zu dir',l2:'X: Zimmerkarte werfen',jumps:1,cd:1.6,skill:'ZIMMERKARTE'},
   drucker:{name:'Der Drucker',sub:'Rache ist süss',l1:'Papier tut ihm nichts',l2:'X: Ausdrucken',jumps:1,cd:0.9,skill:'DRUCK',need:['printers',10],hint:'Besiege 10 Drucker'},
   peter:{name:'Peter R.',sub:'Der Stammgast',l1:'Beschwerde: alles flieht (selten)',l2:'X: Ich will den Manager!',jumps:1,cd:12,skill:'BESCHWERDE',need:['peterHits',25],hint:'Lass dich 25x von Peter R. nerven'}
@@ -598,8 +598,10 @@ const hit=(a,b,m=4)=>a.x+m<b.x+b.w&&a.x+a.w-m>b.x&&a.y+m<b.y+b.h&&a.y+a.h-m>b.y;
 // tödliche Treffer: seitlich 8px Gnade, vertikal 4px
 const hitL=(a,b)=>a.x+8<b.x+b.w&&a.x+a.w-8>b.x&&a.y+4<b.y+b.h&&a.y+a.h-3>b.y;
 const STOMPABLE=['printer','peter','suitcase','trolley'];
+const MULL={easy:300,normal:400,pro:500};
+const mullReady=()=>!S.mullUsed||M()-S.mullAt>=MULL[S.lv];
 function die(cause,force){if(S.deadT||(S.inv>0&&!force))return;
-  if(S.char==='dom'&&!S.mulligan&&cause!=='gap'){S.mulligan=true;S.inv=1.6;S.shake=0.25;SFX.bad();toast('MULLIGAN! Dom darf nochmal schlagen.',COL.gold2);return}S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
+  if(S.char==='dom'&&mullReady()&&cause!=='gap'){S.mullAt=M();S.mullUsed=true;S.mullNote=false;S.inv=1.6;S.shake=0.25;SFX.bad();toast('MULLIGAN! Dom darf nochmal schlagen.',COL.gold2);return}S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
 function update(dt){
   S.t+=dt;
   for(const tt of S.toasts)tt.t-=dt;S.toasts=S.toasts.filter(t=>t.t>0);if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
@@ -832,6 +834,8 @@ function drawHUD(){
   if(S.mult>1){X.fillStyle=COL.gold;rr(bx,46,46,18,6);X.fillStyle='#1a1200';X.font='900 12px system-ui';X.fillText('x2 '+Math.ceil(S.multT)+'s',bx+5,59);bx+=52}
   if(S.inv>0){X.fillStyle=COL.wow;rr(bx,46,90,18,6);X.fillStyle='#fff';X.font='900 12px system-ui';X.fillText('UNBESIEGBAR',bx+6,59);bx+=96}
   if(S.printerStomps>0&&S.printerStomps<3){X.fillStyle='#d9dde3';rr(bx,46,70,18,6);X.fillStyle='#222';X.font='900 12px system-ui';X.fillText('DRUCKER '+S.printerStomps+'/3',bx+4,59);bx+=76}
+  if(S.char==='dom'){const rd=mullReady(),f=rd?1:Math.min(1,(M()-S.mullAt)/MULL[S.lv]);X.fillStyle='rgba(0,0,0,.45)';rr(bx,46,96,18,6);X.fillStyle=rd?'#3f9d5a':'#6c7a93';if(96*f>12)rr(bx,46,96*f,18,6);X.fillStyle='#fff';X.font='900 12px system-ui';X.fillText('⛳ MULLIGAN',bx+5,59);bx+=102;
+    if(rd&&S.mullUsed&&!S.mullNote){S.mullNote=true;toast('⛳ Mulligan wieder bereit!','#7ee08f');SFX.coin()}}
   if(S.cheat){X.font='16px system-ui';X.fillText('🥸',bx,61)}
   // nächstes Ziel
   const nt=S.targets.find(t=>!t.passed);if(nt){X.font='700 12px system-ui';X.fillStyle='rgba(255,255,255,.75)';X.fillText('Nächstes Ziel: '+nt.label+' '+chf(nt.score),22,78)}
@@ -1033,7 +1037,7 @@ $('#creditsBack').onclick=()=>show('menu');
 const INFO={
  figuren:[
   ['raphi','Raphi','Mitinhaber und Bergsteiger. Hat immer einen Doppelsprung dabei (der zweite ist etwas kürzer) und wirft mit X den Eispickel. Kennt jeden Gipfel, aber nicht jeden Drucker.'],
-  ['dom','Dom','Mitinhaber und Golfer. Schlägt mit X einen harten, flachen Drive. Hat einen Mulligan: Der erste Fehler pro Lauf ist gratis, ausser beim Sturz vom Dach.'],
+  ['dom','Dom','Mitinhaber und Golfer. Schlägt mit X einen harten, flachen Drive. Hat einen Mulligan: Ein Fehler ist gratis, danach lädt er sich nach (Gemütlich 300 m, Normal 400 m, Profi 500 m). Gilt nicht beim Sturz vom Dach.'],
   ['du','Du','Das WOW-Team. Eigener Look, eigenes Namensschild, wirft Zimmerkarten. Trinkgeld-Magnet: Münzen in der Nähe fliegen von selbst zu dir. Anpassen im Menü auf der Karte "Du".'],
   ['drucker','Der Drucker','Jahrelang gequält, jetzt spielt er selbst. Schiesst Papier im Akkord. Fliegendes Papier prallt an ihm ab und wird zu Geld.','drucker'],
   ['peter','Peter R.','Der Stammgast als Spielfigur. Seine Beschwerde vertreibt alles vom Bildschirm.','peter']],
