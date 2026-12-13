@@ -873,7 +873,7 @@ function render(){
 /* ================= Rangliste ================= */
 // Adapter: heute lokal pro Gerät. Mit Variante B: gleiche Schnittstelle, gemeinsamer Server.
 // ===== Gemeinsame Rangliste (Supabase). Leer = nur lokal auf dem Gerät.
-const SB={url:'__SB_URL__',key:'__SB_KEY__'};
+const SB={url:'https://ykcsxyebignojzkbktjk.supabase.co',key:'sb_publishable_xM91wYH2cC8kR2Owzt3OGw_Z4gzL9kS'};
 const sbOn=()=>/^https:\/\//.test(SB.url)&&SB.key.length>20;
 function sbFetch(path,opt={}){const h={apikey:SB.key,'Content-Type':'application/json'};if(SB.key.startsWith('eyJ'))h.Authorization='Bearer '+SB.key;
   return fetch(SB.url.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign(h,opt.headers||{})}))}
