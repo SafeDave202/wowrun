@@ -201,8 +201,11 @@ const flakes=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,s:
 
 /* ================= Audio ================= */
 let AC=null,muted=store.get('wowrun_mute',false);
-function snd(f,d=0.1,type='square',v=0.06,f2){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
+function snd(f,d=0.1,type='square',v=0.06,f2){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
 const seq=(notes,step,type,v)=>notes.forEach((f,i)=>setTimeout(()=>snd(f,step*0.9,type,v),i*step*1000));
+// Audio entsperren: manche Browser (v.a. Safari, Chrome am Laptop) starten Ton erst nach einem Klick oder Tastendruck
+function unlockAudio(){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().then(()=>{if(musicOn)musicStart()}).catch(()=>{})}catch(e){}}
+['pointerdown','keydown','touchend','click'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true}));
 let noiseBuf=null;
 function noise(d=0.12,v=0.05,freq=1800,q=1.2){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*0.5,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
