@@ -261,7 +261,9 @@ const CHARS={
 };
 const LOOK_OPTS={hair:['#2b1b10','#6b3e1f','#c58a3e','#e8d29a','#9aa0a6','#b5322d'],shirt:['#ff4f7b','#2a9d8f','#16233a','#e2b23a','#5c6bc0','#f6efe2'],skin:['#f6d5b8','#f1c7a1','#d9a47a','#a8704a','#6e4428']};
 let look=Object.assign({hair:'#2b1b10',shirt:'#ff4f7b',skin:'#f1c7a1',cap:false,long:false},store.get('wowrun_look',{}));
-const charUnlocked=c=>!CHARS[c].need||stats[CHARS[c].need[0]]>=CHARS[c].need[1];
+let vipUnlock=false;
+const legitUnlocked=c=>!CHARS[c].need||stats[CHARS[c].need[0]]>=CHARS[c].need[1];
+const charUnlocked=c=>vipUnlock||!CHARS[c].need||stats[CHARS[c].need[0]]>=CHARS[c].need[1];
 
 /* ================= Geheimnisse ================= */
 const CHEAT={konami:false,fore:false,gipfel:false,pingpong:false,drucker:false};
@@ -272,7 +274,8 @@ const isCheatKey=k=>['konami','fore','gipfel','pingpong'].includes(k);
 let typed='',arrows=[];
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 function checkSecrets(e){arrows.push(e.key.length===1?e.key.toLowerCase():e.key);arrows=arrows.slice(-10);if(arrows.join()===KONAMI.join()){toggleCheat('konami');arrows=[]}
-  if(e.key.length===1&&/[a-z]/i.test(e.key)){typed=(typed+e.key.toUpperCase()).slice(-12);for(const w of ['FORE','GIPFEL','PINGPONG','DRUCKER'])if(typed.endsWith(w)){toggleCheat(w.toLowerCase());typed=''}}}
+  if(e.key.length===1&&/[a-z]/i.test(e.key)){typed=(typed+e.key.toUpperCase()).slice(-12);if(typed.endsWith('STAMMGAST')){typed='';vipUnlock=!vipUnlock;if(vipUnlock)unlock('cheater');if(state!=='play'){renderCards();toastMenu(vipUnlock?'🔓 STAMMGAST: Drucker und Peter R. spielbar (zählt als Schummeln).':'STAMMGAST aus.')}vipUnlock?SFX.power():SFX.bad()}
+    for(const w of ['FORE','GIPFEL','PINGPONG','DRUCKER'])if(typed.endsWith(w)){toggleCheat(w.toLowerCase());typed=''}}}
 function toggleCheat(k){CHEAT[k]=!CHEAT[k];if(CHEAT[k]&&isCheatKey(k))unlock('cheater');
   if(state!=='play'){toastMenu(CHEAT[k]?CHEAT_MSG[k]:k.toUpperCase()+' aus.');CHEAT[k]?SFX.power():SFX.bad();return}
   if(CHEAT[k]){toast(CHEAT_MSG[k],COL.gold2);SFX.power();if(isCheatKey(k))S.cheat=true;if(k==='konami'){S.inv=Math.max(S.inv,15);S.multT=15;S.mult=2}}
@@ -453,6 +456,7 @@ function newRun(){
     events:buildEvents(LV),evI:0,ev:null,evCool:0,roof:null,secret:null,secretDone:false,dragon:null,
     printersDead:0,cheat:false,cause:'',deadT:0,fasPlayed:false,peterHits:0,lutz:0,bossWins:0,targets:[],banner:null};
   for(const k of ['konami','fore','gipfel','pingpong'])if(CHEAT[k])S.cheat=true;
+  if(!legitUnlocked(S.char))S.cheat=true;
   if(CHEAT.konami){S.inv=15;S.mult=2;S.multT=15;toast('Goldener Start! 15 Sekunden unbesiegbar.',COL.gold2)}
   if(fasnacht()){toast('Rüüdig verreckt! Es ist Fasnacht.',COL.wow);SFX.gugge()}
   if(mode==='train')toast('🎯 Training: zählt nicht für die Rangliste.','#9fb3d1');
