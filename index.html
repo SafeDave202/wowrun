@@ -115,7 +115,7 @@
   <div class="ov" id="board"><div class="panel">
     <h2 style="color:var(--gold2);margin:0 0 6px">Rangliste</h2>
     <div class="row" id="tabs">
-      <button data-tab="all">Ewig</button><button data-tab="week">Diese Woche</button><button data-tab="daily">📅 Heute</button><button data-tab="cheat">Schummler 🥸</button>
+      <button data-tab="all">Ewig</button><button data-tab="week">Diese Woche</button><button data-tab="daily">📅 Heute</button><button data-tab="days">🏅 Tagessieger</button><button data-tab="cheat">Schummler 🥸</button>
     </div>
     <div id="boardTable"></div>
     <div class="tiny" id="boardNote"></div>
@@ -204,7 +204,8 @@ let AC=null,muted=store.get('wowrun_mute',false);
 function snd(f,d=0.1,type='square',v=0.06,f2){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
 const seq=(notes,step,type,v)=>notes.forEach((f,i)=>setTimeout(()=>snd(f,step*0.9,type,v),i*step*1000));
 // Audio entsperren: manche Browser (v.a. Safari, Chrome am Laptop) starten Ton erst nach einem Klick oder Tastendruck
-function unlockAudio(){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().then(()=>{if(musicOn)musicStart()}).catch(()=>{})}catch(e){}}
+let audioPrimed=false;
+function unlockAudio(){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!audioPrimed){audioPrimed=true;const b=AC.createBuffer(1,1,22050),sr=AC.createBufferSource();sr.buffer=b;sr.connect(AC.destination);sr.start(0)}if(AC.state!=='running')AC.resume().then(()=>{if(musicOnF())musicStart()}).catch(()=>{})}catch(e){}}
 ['pointerdown','keydown','touchend','click'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true}));
 let noiseBuf=null;
 function noise(d=0.12,v=0.05,freq=1800,q=1.2){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
@@ -603,8 +604,9 @@ const hitL=(a,b)=>a.x+8<b.x+b.w&&a.x+a.w-8>b.x&&a.y+4<b.y+b.h&&a.y+a.h-3>b.y;
 const STOMPABLE=['printer','peter','suitcase','trolley'];
 const MULL={easy:300,normal:400,pro:500};
 const mullReady=()=>!S.mullUsed;
+function shout(txt){if(muted||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(txt);u.lang='en-GB';u.rate=0.8;u.pitch=0.6;u.volume=1;const v=speechSynthesis.getVoices().find(v=>/^en/.test(v.lang)&&/male|daniel|george|arthur|fred/i.test(v.name));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function die(cause,force){if(S.deadT||(S.inv>0&&!force))return;
-  if(S.char==='dom'&&mullReady()&&cause!=='gap'){S.mullAt=M();S.mullUsed=true;S.mullNote=false;S.inv=1.6;S.shake=0.25;SFX.bad();toast('MULLIGAN! Dom darf nochmal schlagen.',COL.gold2);return}S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
+  if(S.char==='dom'&&mullReady()&&cause!=='gap'){S.mullAt=M();S.mullUsed=true;S.mullNote=false;S.inv=1.6;S.shake=0.25;SFX.bad();toast('MULLIGAN! Dom darf nochmal schlagen.',COL.gold2);shout('Mulligaaaan!');return}S.cause=cause;S.deadT=0.001;S.shake=0.4;cause==='gap'?SFX.fall():SFX.hit();burst(S.p.x+17,Math.min(S.p.y+30,GROUND),COL.wow,22,320)}
 function update(dt){
   S.t+=dt;
   for(const tt of S.toasts)tt.t-=dt;S.toasts=S.toasts.filter(t=>t.t>0);if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
@@ -945,11 +947,19 @@ function gameOver(){
   if(!entry.cheat&&better&&chefOf(name)&&!chefOf(better.name))ins='Der Chef wurde von '+nice(better.name)+' geschlagen. '+chf(better.score-entry.score)+' Rückstand.';
   $('#ovInsult').textContent=ins;
   $('#ovRank').textContent=entry.cheat?'':(rank===1&&pool.length>1?'NEUER REKORD! Platz 1'+(S.mode==='daily'?' heute.':'.'):rank<=10?'Platz '+rank+(S.mode==='daily'?' in der Tageschallenge.':' in der Rangliste.'):'');
+  if(isWorkTime()){const l=budgetLeft();$('#ovRank').textContent+=(l>0?'  ⏱ Pausen-Budget: noch '+Math.ceil(l/60)+' min':'  ☕ Pausen-Budget aufgebraucht. Ab 18 Uhr wieder frei.')}
   show('over');
 }
 function renderBoard(){
   const all=boardCache,honest=all.filter(e=>!e.cheat),wk=isoWeek(Date.now());
   const lists={all:honest,week:honest.filter(e=>e.ts&&isoWeek(e.ts)===wk),daily:honest.filter(e=>e.mode==='daily'&&e.day===dayKey()),cheat:all.filter(e=>e.cheat)};
+  if(boardTab==='days'){const dl=honest.filter(e=>e.mode==='daily'),by={};for(const e of dl)if(!by[e.day]||e.score>by[e.day].score)by[e.day]=e;
+    const days=Object.keys(by).sort().reverse().slice(0,14),tally={};for(const k of days)if(k!==dayKey())tally[by[k].name]=(tally[by[k].name]||0)+1;
+    const tl=Object.entries(tally).sort((a,b)=>b[1]-a[1]);const fmt=k=>k.split('-').reverse().join('.');
+    $('#boardTable').innerHTML=(tl.length?'<p style="margin:6px 0"><b style="color:var(--gold2)">Meiste Tagessiege:</b> '+tl.map(([n,c],i)=>(i===0?'👑 ':'')+esc(n)+' '+c+'x').join(' · ')+'</p>':'')+
+      (days.length?'<table><tr><th>Tag</th><th>Tagessieger</th><th>Figur</th><th style="text-align:right">CHF</th></tr>'+days.map(k=>'<tr><td>'+fmt(k)+(k===dayKey()?' <small>(läuft noch)</small>':'')+'</td><td>'+(k===dayKey()?'🏃 ':'🏅 ')+esc(by[k].name)+'</td><td>'+esc((CHARS[by[k].char]||{}).board||(CHARS[by[k].char]||{name:'?'}).name)+'</td><td class="num">'+chf(by[k].score).replace('CHF ','')+'</td></tr>').join('')+'</table>':'<p style="opacity:.7">Noch keine Tageschallenge gespielt.</p>');
+    const wc=weekChampion();$('#boardNote').textContent='Tageschallenge: jeden Tag eine neue Strecke, für alle gleich, Stufe Normal. Wer um Mitternacht vorne ist, ist Tagessieger.';
+    document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.tab===boardTab?'on':'ghost');return}
   const list=lists[boardTab].slice(0,10);
   $('#boardTable').innerHTML=list.length?'<table><tr><th>#</th><th>Name</th><th>Figur</th><th style="text-align:right">CHF</th><th style="text-align:right">Meter</th><th>Datum</th></tr>'+list.map((e,i)=>'<tr class="'+(e.id===lastEntryId?'me':'')+'"><td>'+(i===0?'👑':i+1)+'</td><td>'+esc(e.name)+crown(e.name)+'</td><td>'+esc((CHARS[e.char]||{name:e.char}).board||(CHARS[e.char]||{name:e.char}).name)+(e.lv==='easy'?' 🐢':e.lv==='pro'?' 🔥':'')+'</td><td class="num">'+chf(e.score).replace('CHF ','')+'</td><td class="num">'+e.meters+'</td><td>'+e.date+(e.mode==='daily'?' 📅':'')+'</td></tr>').join('')+'</table>':'<p style="opacity:.7">Noch leer. Wer traut sich?</p>';
   const wc=weekChampion();
@@ -971,13 +981,20 @@ function renderCards(){$('#cards').innerHTML=Object.entries(CHARS).map(([k,c])=>
 function renderMenuInfo(){const wc=weekChampion(),dk=dayKey();const todays=boardCache.filter(e=>!e.cheat&&e.mode==='daily'&&e.day===dk).sort((a,b)=>b.score-a.score)[0];
   const w={snow:' · ❄️ Schnee in Luzern',fog:' · 🌫️ Nebel über dem See',clear:''}[weatherToday()];
   const parts=[];if(mode==='daily')parts.push('📅 Stufe Normal, für alle die gleiche Strecke. '+(todays?'Bester heute: '+esc(todays.name)+' '+chf(todays.score):'Noch niemand gespielt.'));
+  if(isWorkTime()){const l=budgetLeft();parts.push(l>0?'⏱ Pausen-Budget heute: noch '+Math.ceil(l/60)+' min':'☕ Pausen-Budget aufgebraucht. Ab 18 Uhr wieder frei.')}
   if(wc)parts.push('🏆 Champion letzte Woche: '+esc(wc));if(w)parts.push(w.replace(' · ',''));$('#menuInfo').innerHTML=parts.join(' · ')}
 function setMode(m){mode=m;$('#modeFree').className=m==='free'?'on':'ghost';$('#modeDaily').className=m==='daily'?'on':'ghost';renderLv();renderMenuInfo()}
 function renderLv(){document.querySelectorAll('#lvRow [data-lv]').forEach(b=>{b.className=(mode==='daily'?b.dataset.lv==='normal':b.dataset.lv===level)?'on':'ghost';b.disabled=mode==='daily'})}
 document.querySelectorAll('#lvRow [data-lv]').forEach(b=>b.onclick=()=>{level=b.dataset.lv;store.set('wowrun_level',level);renderLv()});
 $('#btnTrain').onclick=()=>show('trainOv');$('#trainBack').onclick=()=>show('menu');
 document.querySelectorAll('#trainBtns [data-ev]').forEach(b=>b.onclick=()=>{const nm=myName();if(!nm){show('menu');$('#name').focus();$('#name').placeholder='ERST NAME!';return}trainEv=b.dataset.ev;const keep=mode;mode='train';startGame();mode=keep});
+const PLAY_LIMIT_MIN=15;
+const isWorkTime=()=>{const z=zh();return z.d>=1&&z.d<=5&&z.h>=8&&z.h<18};
+const playUsed=()=>{const p=store.get('wowrun_playtime',{});return p.day===dayKey()?p.sec:0};
+let playAcc=0;function addPlayTime(dt){if(!isWorkTime())return;playAcc+=dt;if(playAcc>=5){store.set('wowrun_playtime',{day:dayKey(),sec:playUsed()+playAcc});playAcc=0}}
+const budgetLeft=()=>Math.max(0,PLAY_LIMIT_MIN*60-playUsed());
 function startGame(char){
+  if(isWorkTime()&&budgetLeft()<=0){show('menu');toastMenu('☕ Pausen-Budget für heute aufgebraucht. Ab 18 Uhr und am Wochenende wieder frei.');renderMenuInfo();return}
   musicStart();
   if(char){if(!charUnlocked(char))return;charSel=char;store.set('wowrun_char',char)}
   const nm=myName();
@@ -1006,28 +1023,44 @@ $('#btnCopy').onclick=async()=>{const e=boardCache.find(x=>x.id===lastEntryId);i
 const setMuteLabel=()=>$('#btnMute').textContent=(muted?'🔇 Ton: aus':'🔊 Ton: an');setMuteLabel();
 function toggleMute(){muted=!muted;store.set('wowrun_mute',muted);setMuteLabel();if(!muted){SFX.coin();musicStart()}else musicStop()}
 /* ---------- Musik: ruhiger Lo-Fi-Loop, 84 bpm ---------- */
-let musicOn=store.get('wowrun_music',false),MUS=null;
+let musicStyle=(v=>v===true?'jazz':(['jazz','lofi'].includes(v)?v:'off'))(store.get('wowrun_music','off')),MUS=null;
+const musicOnF=()=>musicStyle!=='off';
 const mf=n=>440*Math.pow(2,(n-69)/12);
 const CHORDS=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];// Fmaj7 Em7 Dm7 Cmaj7
 const MEL=[72,74,76,79,81,79,76,74];
 function mTone(f,t,d,type,v,dest,att=0.02){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+0.05)}
 function mHat(t,v,dest){if(!noiseBuf)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+0.08)}
+// Bar-Jazz: Swing, Walking Bass, Ride-Becken, Klavier-Comping. ii-V-I in F, 8 Takte.
+const JZ=[[43,[58,62,65,69],'m'],[48,[58,62,64,69],'7'],[41,[57,60,64,67],'M'],[50,[54,57,60,64],'7'],[43,[58,62,65,69],'m'],[48,[58,62,64,69],'7'],[45,[55,60,64,67],'m'],[50,[54,57,60,63],'7']];
+const JMEL=[72,74,77,79,81,84,79,77];
+function mRide(t,v,dest,dec){if(!noiseBuf)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='bandpass';f.frequency.value=7500;f.Q.value=0.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dec);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dec+0.05)}
+function jazzStep(i,t){const Q=60/128,SW=Q*0.66,bar=Math.floor(i/4)%8,b=i%4,c=JZ[bar],nx=JZ[(bar+1)%8],d=MUS.out;
+  const third=c[2]==='m'?3:4,walk=[c[0],c[0]+third,c[0]+7,nx[0]+(hash(i)>0.5?1:-1)];
+  mTone(mf(walk[b]),t,Q*0.95,'sine',0.16,d,0.01);mTone(mf(walk[b]+12),t,Q*0.4,'triangle',0.025,d,0.01);
+  mRide(t,0.03,d,0.22);if(b===1||b===3){mRide(t+SW,0.02,d,0.12);mHat(t,0.02,d)}
+  const comp=(tt,len)=>c[1].forEach((n,k)=>mTone(mf(n),tt+k*0.008,len,'triangle',0.032,d,0.008));
+  const pat=Math.floor(hash(bar*7+Math.floor(i/32))*3);
+  if(pat===0&&(b===1||b===3))comp(t,Q*0.45);
+  if(pat===1&&(b===0))comp(t,Q*0.35);if(pat===1&&b===1)comp(t+SW,Q*0.5);
+  if(pat===2&&b===2)comp(t+SW,Q*0.6);
+  const r=hash(i*31+5);if(bar>=4&&r>0.55){const n=JMEL[Math.floor(r*991)%JMEL.length];mTone(mf(n),t,Q*0.9,'sine',0.04,d,0.005);if(r>0.8)mTone(mf(JMEL[(Math.floor(r*991)+1)%JMEL.length]),t+SW,Q*0.6,'sine',0.035,d,0.005)}}
 function musicStep(i,t){const STEP=60/84/2,bar=Math.floor(i/8)%4,st=i%8,ch=CHORDS[bar],d=MUS.out;
   if(st===0)ch.forEach((n,k)=>mTone(mf(n),t+k*0.012,STEP*8.2,'triangle',0.05,d,0.35));
   if(st===0||st===5)mTone(mf(ch[0]-12),t,STEP*2.6,'sine',0.13,d,0.02);
   if(st%2===1)mHat(t+0.03,0.025,d);
   if(st===2||st===6)mHat(t,0.012,d);
   const r=hash(i*13+7);if(r>0.62&&(st===1||st===3||st===6))mTone(mf(MEL[Math.floor(r*997)%MEL.length]),t,STEP*1.8,'sine',0.045,d,0.01)}
-function musicStart(){if(!musicOn||muted||MUS)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function musicStart(){if(!musicOnF()||muted||MUS)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*0.5,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
-  const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.6,AC.currentTime+2.5);lp.connect(g);g.connect(AC.destination);
+  const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=musicStyle==='jazz'?3200:1800;g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.6,AC.currentTime+2.5);lp.connect(g);g.connect(AC.destination);
   MUS={out:lp,g,next:AC.currentTime+0.15,i:0,timer:null};
-  MUS.timer=setInterval(()=>{if(!MUS)return;while(MUS.next<AC.currentTime+0.4){musicStep(MUS.i,MUS.next);MUS.next+=60/84/2;MUS.i++}},90)}catch(e){MUS=null}}
+  const jazz=musicStyle==='jazz',stp=jazz?60/128:60/84/2;
+  MUS.timer=setInterval(()=>{if(!MUS)return;while(MUS.next<AC.currentTime+0.4){(jazz?jazzStep:musicStep)(MUS.i,MUS.next);MUS.next+=stp;MUS.i++}},90)}catch(e){MUS=null}}
 function musicStop(){if(!MUS)return;const m=MUS;MUS=null;clearInterval(m.timer);try{m.g.gain.cancelScheduledValues(AC.currentTime);m.g.gain.setValueAtTime(m.g.gain.value,AC.currentTime);m.g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.6);setTimeout(()=>m.g.disconnect(),800)}catch(e){}}
-const setMusicLabel=()=>$('#btnMusic').textContent=musicOn?'🎵 Musik: an':'🎵 Musik: aus';
-function toggleMusic(){musicOn=!musicOn;store.set('wowrun_music',musicOn);setMusicLabel();if(musicOn){if(muted)toggleMute();else musicStart()}else musicStop()}
+const setMusicLabel=()=>$('#btnMusic').textContent={off:'🎵 Musik: aus',jazz:'🎷 Musik: Bar-Jazz',lofi:'🎧 Musik: Lo-Fi'}[musicStyle];
+function toggleMusic(){musicStop();musicStyle={off:'jazz',jazz:'lofi',lofi:'off'}[musicStyle];store.set('wowrun_music',musicStyle);setMusicLabel();if(musicOnF()){if(muted)toggleMute();else setTimeout(musicStart,250)}}
 setMusicLabel();$('#btnMusic').onclick=toggleMusic;$('#btnFull').onclick=toggleFull;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOn)musicStart()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOnF())musicStart()});
 $('#btnMute').onclick=toggleMute;
 const setFas=()=>{const b=$('#btnFas');b.style.display=fasUnlocked?'':'none';b.textContent='Fasnacht: '+(fasOn?'an':'aus')};setFas();
 $('#btnFas').onclick=()=>{fasOn=!fasOn;store.set('wowrun_fason',fasOn);setFas();if(fasOn)SFX.gugge()};
@@ -1136,7 +1169,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 fitCanvas();setTimeout(fitCanvas,300);
 let last=performance.now();
 function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
-  if(state==='play'&&S&&!paused)update(dt);else if(state==='over'&&S)update(dt*0.3);
+  if(state==='play'&&S&&!paused){update(dt);addPlayTime(dt)}else if(state==='over'&&S)update(dt*0.3);
   if(state==='menu'){menuT+=dt;bgOff+=120*dt}
   render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
