@@ -90,7 +90,7 @@
       <kbd>Leertaste</kbd> / <kbd>↑</kbd> springen (länger halten = höher)<br>
       <kbd>↓</kbd> ducken (in der Luft: schneller runter)<br>
       <kbd>X</kbd> / <kbd>Shift</kbd> Spezialfähigkeit · im Pingpong-Duell: zurückschlagen<br>
-      <kbd>P</kbd> Pause &nbsp; <kbd>M</kbd> Ton<br>
+      <kbd>Esc</kbd> Pause · Ton, Musik und Vollbild über die Knöpfe<br>
       Handy: Knöpfe unten, oder Bildschirm antippen zum Springen.<br><br>
       Fünfliber +CHF 5 · Goldener Stern: alles doppelt · Kafi Lutz: wieder gemütlicher<br>
       Möwen: ducken oder drüber · Auf dem Dach: nicht in die Lücken fallen<br>
@@ -893,7 +893,7 @@ function render(){
   X.globalAlpha=1;
   if(S&&S.flash>0){X.fillStyle='rgba(255,255,255,'+Math.min(0.3,S.flash*2)+')';X.fillRect(0,0,W,H)}
   if(play&&state==='play')drawHUD();
-  if(paused&&state==='play'){X.fillStyle='rgba(0,0,0,.5)';X.fillRect(0,0,W,H);X.fillStyle='#fff';X.font='900 40px system-ui';X.textAlign='center';X.fillText('PAUSE',W/2,H/2);X.font='600 14px system-ui';X.fillText('P zum Weiterspielen',W/2,H/2+28);X.textAlign='left'}
+  if(paused&&state==='play'){X.fillStyle='rgba(0,0,0,.5)';X.fillRect(0,0,W,H);X.fillStyle='#fff';X.font='900 40px system-ui';X.textAlign='center';X.fillText('PAUSE',W/2,H/2);X.font='600 14px system-ui';X.fillText('Esc oder Tippen zum Weiterspielen',W/2,H/2+28);X.textAlign='left'}
   X.restore();
 }
 
@@ -1149,10 +1149,7 @@ addEventListener('keydown',e=>{
   if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();if(state==='over'&&$('#over').classList.contains('show')){again();return}if(state==='menu'&&$('#menu').classList.contains('show')){startGame(charSel);return}if(!keys.jump){keys.jump=true;jumpPress()}}
   if(k==='ArrowDown'||k==='s'||k==='S'){e.preventDefault();if(!keys.duck){keys.duck=true;duckPress()}}
   if(k==='x'||k==='X'||k==='Shift')skill();
-  if((k==='p'||k==='P'||k==='Escape')&&state==='play')paused=!paused;
-  if(k==='m'||k==='M')toggleMute();
-  if(k==='n'||k==='N')toggleMusic();
-  if(k==='f'||k==='F')toggleFull();
+  if(k==='Escape'&&state==='play')paused=!paused;
 });
 addEventListener('keyup',e=>{const k=e.key;if(k===' '||k==='ArrowUp'||k==='w'||k==='W')keys.jump=false;if(k==='ArrowDown'||k==='s'||k==='S')keys.duck=false});
 function hold(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();down()});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up&&up()}))}
