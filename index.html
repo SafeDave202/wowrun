@@ -525,7 +525,7 @@ function startEvent(e){
   if(e.type==='boss'){const hp=5+2*e.c;S.ev={type:'boss',kind:e.kind,x:W+120,y:140,w:90,h:70,hp,max:hp,t:0,throwT:1.6,life:26,hurt:0,leaving:false,c:e.c};
     if(e.kind==='key')toast('Der GOLDENE SCHLÜSSEL will sein Haus zurück!',COL.gold2);else toast('Das BUCHUNGSPORTAL will 15% Provision!',COL.wow);SFX.boss()}
   if(e.type==='pong'){S.obs=[];const opp=S.char==='raphi'?'dom':S.char==='dom'?'raphi':pick(['raphi','dom']);S.ev={type:'pong',c:e.c,t:0,tableX:W+40,phase:'enter',rally:0,need:5+e.c*2,ball:null,serve:0.8,lock:0,opp,swing:0,oppSwing:0};toast('PINGPONG-DUELL! Schlag mit X oder Sprung zurück.',COL.gold2)}
-  if(e.type==='golf'){S.ev={type:'golf',hole:{x:W+80},done:false};S.cool=0;toast(S.char==='peter'?'Golfloch. Peter R. findet Golf zu teuer.':'GOLFLOCH voraus! Triff es mit X.',COL.gold2)}
+  if(e.type==='golf'){S.ev={type:'golf',hole:{x:W+80},done:false};S.cool=0;toast(S.char==='peter'?'Golfloch. Peter R. findet Golf zu teuer.':'GOLFLOCH! Drück X, wenn die Fahne über dem Ziel-Kreis ist.',COL.gold2)}
   if(e.type==='bridge'){const a=S.dist+W+60,b=a+220*40;S.bridge={a,b,got:0};S.ev={type:'bridge'};
     for(let i=0;i<5;i++)S.items.push({type:'panel',x:(a-S.dist)+700+i*1550,y:GROUND-126,w:30,h:24,n:i});
     toast('Die KAPELLBRÜCKE! Niedriges Dach. Sammle die 5 Bildtafeln.',COL.gold2)}
@@ -552,16 +552,18 @@ function duckPress(){
   for(let r=-1;r<3;r++){const door=o+r*TOWN_W+STERN.x+STERN.w/2;if(Math.abs(door-(S.p.x+17))<16){enterSecret();return}}
 }
 function enterSecret(){S.secret={t:7};S.secretDone=true;S.obs=[];S.items=[];S.flash=0.4;SFX.win();toast('Psst... STAFF ONLY. Die Bar-Kasse!',COL.gold2);unlock('secret')}
+const GOLF_D=600,GOLF_MARK=()=>S.p.x+34+GOLF_D;
+function golfLob(type,x,y,extra){const r=type==='golf'?5:7,vy=540,g=1100,h=(GROUND-r)-y,T=(vy+Math.sqrt(vy*vy+2*g*h))/g;return Object.assign({type,x,y,vx:GOLF_D/T,vy:-vy,g,r,lob:1,world:1},extra||{})}
 function skill(){
   if(state!=='play'||paused||!S||S.deadT)return;
   if(S.ev&&S.ev.type==='pong'&&S.ev.phase==='play'){pongHit();return}
   if(S.cool>0)return;
   const p=S.p,ch=S.char,golf=S.ev&&S.ev.type==='golf';
   const boss=S.ev&&S.ev.type==='boss'&&!S.ev.leaving;
-  if(ch==='dom'){S.swingT=0.25;const sy=p.y+(p.duck?24:38),aim=boss?((S.ev.y+35)-sy)/Math.max(200,S.ev.x-p.x):0;S.proj.push(golf?{type:'golf',x:p.x+34,y:p.y+22,vx:520,vy:-540,g:1100,r:5,lob:1}:{type:'golf',x:p.x+34,y:sy,vx:950,vy:950*aim,g:0,r:6,flat:1});S.cool=golf?0.6:(CHEAT.fore?0.25:2.2)}
-  else if(ch==='raphi'){S.proj.push(golf?{type:'axe',x:p.x+30,y:p.y+14,vx:560,vy:-520,g:1150,r:9,rot:0,lob:1}:boss?{type:'axe',x:p.x+30,y:p.y+14,vx:720,vy:-460,g:1400,r:9,rot:0}:{type:'axe',x:p.x+30,y:p.y+(p.duck?18:30),vx:760,vy:-120,g:500,r:10,rot:0});S.cool=golf?0.6:2.0}
-  else if(ch==='du'){S.proj.push(golf?{type:'card',x:p.x+34,y:p.y+26,vx:520,vy:-520,g:1100,r:7,lob:1}:boss?{type:'card',x:p.x+34,y:p.y+26,vx:800,vy:800*(((S.ev.y+35)-(p.y+26))/Math.max(200,S.ev.x-p.x)),g:0,r:7}:{type:'card',x:p.x+34,y:p.y+(p.duck?22:34),vx:880,vy:0,g:0,r:7});S.cool=golf?0.6:1.6}
-  else if(ch==='drucker'){S.proj.push(golf?{type:'sheet',x:p.x+34,y:p.y+30,vx:520,vy:-520,g:1100,r:7,lob:1}:{type:'sheet',x:p.x+34,y:p.y+40,vx:820,vy:0,g:0,r:7});S.cool=golf?0.6:0.9;SFX.print()}
+  if(ch==='dom'){S.swingT=0.25;const sy=p.y+(p.duck?24:38),aim=boss?((S.ev.y+35)-sy)/Math.max(200,S.ev.x-p.x):0;S.proj.push(golf?golfLob('golf',p.x+34,p.y+22):{type:'golf',x:p.x+34,y:sy,vx:950,vy:950*aim,g:0,r:6,flat:1});S.cool=golf?0.6:(CHEAT.fore?0.25:2.2)}
+  else if(ch==='raphi'){S.proj.push(golf?golfLob('axe',p.x+34,p.y+14,{rot:0}):boss?{type:'axe',x:p.x+30,y:p.y+14,vx:720,vy:-460,g:1400,r:9,rot:0}:{type:'axe',x:p.x+30,y:p.y+(p.duck?18:30),vx:760,vy:-120,g:500,r:10,rot:0});S.cool=golf?0.6:2.0}
+  else if(ch==='du'){S.proj.push(golf?golfLob('card',p.x+34,p.y+26):boss?{type:'card',x:p.x+34,y:p.y+26,vx:800,vy:800*(((S.ev.y+35)-(p.y+26))/Math.max(200,S.ev.x-p.x)),g:0,r:7}:{type:'card',x:p.x+34,y:p.y+(p.duck?22:34),vx:880,vy:0,g:0,r:7});S.cool=golf?0.6:1.6}
+  else if(ch==='drucker'){S.proj.push(golf?golfLob('sheet',p.x+34,p.y+30):{type:'sheet',x:p.x+34,y:p.y+40,vx:820,vy:0,g:0,r:7});S.cool=golf?0.6:0.9;SFX.print()}
   else if(ch==='peter'){let n=0;for(const o of S.obs)if(o.x<W&&!o.dead){o.dead=true;n++;burst(o.x+o.w/2,o.y+o.h/2,'#ffb3c4',10,200)}
     if(S.ev&&S.ev.type==='boss'&&!S.ev.leaving)bossHurt(1,S.ev.x+40,S.ev.y+30);
     addCash(10*n,p.x,p.y-20);toast('Peter R.: "'+pick(['Ich will den Manager!','Das ist eine Frechheit!','Ich schreibe eine Bewertung!','Wissen Sie, wer ich bin?'])+'"','#ffb3c4');S.cool=12}
@@ -712,9 +714,9 @@ function update(dt){
   S.items=S.items.filter(i=>i.x>-80&&!i.got);
 
   // Projektile
-  for(const q of S.proj){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;if(q.rot!=null)q.rot+=dt*18;
+  for(const q of S.proj){q.x+=(q.world?q.vx-sp:q.vx)*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;if(q.rot!=null)q.rot+=dt*18;
     if(q.y>=GROUND-q.r){
-      const ev=S.ev;if(q.lob&&ev&&ev.type==='golf'&&!ev.done&&q.x>ev.hole.x-8&&q.x<ev.hole.x+26){ev.done=true;q.dead=true;addCash(500,ev.hole.x,GROUND-60);SFX.win();burst(ev.hole.x+9,GROUND-10,COL.gold2,40,300);unlock('hio');
+      const ev=S.ev;if(q.lob&&ev&&ev.type==='golf'&&!ev.done&&q.x>ev.hole.x-24&&q.x<ev.hole.x+42){ev.done=true;q.dead=true;addCash(500,ev.hole.x,GROUND-60);SFX.win();burst(ev.hole.x+9,GROUND-10,COL.gold2,40,300);unlock('hio');
         toast(S.char==='dom'?'HOLE IN ONE! Dom ist eine Legende.':S.char==='raphi'?'Pickel versenkt! Zählt auch.':'Ausgedruckt und eingelocht!',COL.gold2)}
       else if(q.type==='golf'&&!q.lob){q.y=GROUND-q.r;q.vy=-Math.abs(q.vy)*0.4}else q.dead=true}
     const qb={x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2};
@@ -804,7 +806,9 @@ function drawPong(){const e=S.ev,tx=e.tableX;
   if(e.ball){const b=ballPos(e.ball);X.fillStyle='rgba(0,0,0,.3)';X.beginPath();X.ellipse(b.x,GROUND-46,5,2,0,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(b.x,b.y,5,0,7);X.fill();
     if(e.ball.dir<0&&e.ball.u>=0.8&&e.ball.u<=1.1){X.strokeStyle=COL.gold2;X.lineWidth=2;X.beginPath();X.arc(b.x,b.y,11,0,7);X.stroke()}}
   if(e.phase==='play'){X.font='900 20px system-ui';X.textAlign='center';X.fillStyle=COL.gold2;X.fillText('BALLWECHSEL '+e.rally+' / '+e.need,W/2,120);X.font='700 13px system-ui';X.fillStyle='#fff';X.fillText('X oder Sprung, wenn der Ball gelb leuchtet',W/2,140);X.textAlign='left'}}
-function drawGolf(){const h=S.ev.hole,x=Math.round(h.x);X.fillStyle='#3f7d3a';X.beginPath();X.ellipse(x+9,GROUND+2,46,7,0,0,7);X.fill();X.fillStyle='#111';X.beginPath();X.ellipse(x+9,GROUND+1,11,4,0,0,7);X.fill();
+function drawGolf(){const h=S.ev.hole,x=Math.round(h.x);
+  if(!S.ev.done){const mx=GOLF_MARK(),near=Math.abs((x+9)-mx)<30;X.save();X.strokeStyle=near?'#7ee08f':'rgba(255,255,255,.75)';X.lineWidth=near?3:2;X.setLineDash([5,4]);X.beginPath();X.ellipse(mx,GROUND+3,24,6,0,0,7);X.stroke();X.setLineDash([]);
+    X.font='800 12px system-ui';X.textAlign='center';X.fillStyle=near?'#7ee08f':'#fff';X.fillText(near?'JETZT! [X]':'Abschlag, wenn die Fahne hier ist',mx,GROUND+26);X.restore()}X.fillStyle='#3f7d3a';X.beginPath();X.ellipse(x+9,GROUND+2,46,7,0,0,7);X.fill();X.fillStyle='#111';X.beginPath();X.ellipse(x+9,GROUND+1,11,4,0,0,7);X.fill();
   if(!S.ev.done){X.fillStyle='#ddd';X.fillRect(x+8,GROUND-70,2,70);X.fillStyle=COL.wow;X.beginPath();X.moveTo(x+10,GROUND-70);X.lineTo(x+38,GROUND-62+Math.sin(S.t*6)*3);X.lineTo(x+10,GROUND-54);X.fill();X.fillStyle='#fff';X.font='800 8px system-ui';X.fillText('WOW',x+13,GROUND-59)}}
 function drawItem(it){const x=Math.round(it.x),y=Math.round(it.y),t=S.t;
   if(it.type==='coin'){const sx=Math.abs(Math.cos(t*4+x*0.05));X.fillStyle='#eef2f6';X.beginPath();X.ellipse(x+9,y+9,9*sx+1,9,0,0,7);X.fill();X.strokeStyle='#3d4654';X.lineWidth=2.5;X.stroke();if(sx>0.5){X.fillStyle='#6b7684';X.font='900 10px system-ui';X.fillText('5',x+6,y+13)}}
