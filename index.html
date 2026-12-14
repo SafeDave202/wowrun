@@ -82,7 +82,7 @@
       <button class="ghost" id="btnFull">⛶ Vollbild</button>
     </div>
     <div class="tiny" id="hint">Psst. Nicht alles steht in der Anleitung.</div>
-    <div class="tiny" style="opacity:.35;margin-top:2px">Version 13.12.</div>
+    <div class="tiny" style="opacity:.35;margin-top:2px">Version 14.12.</div>
   </div></div>
 
   <div class="ov" id="keys"><div class="panel">
@@ -758,7 +758,7 @@ function drawObs(o){
   else if(o.type==='sign'){X.strokeStyle='#222';X.lineWidth=2;X.beginPath();X.moveTo(x+12,0);X.lineTo(x+12,y);X.moveTo(x+o.w-12,0);X.lineTo(x+o.w-12,y);X.stroke();
     X.fillStyle='#6b3e1f';rr(x,y,o.w,o.h,4);X.fillStyle=COL.gold2;X.font='800 12px system-ui';X.fillText('ZIMMER',x+11,y+17);X.fillText('FREI ★',x+13,y+32)}
   else if(o.type==='pingpong'){X.fillStyle='rgba(0,0,0,.25)';X.beginPath();X.ellipse(x+7,GROUND-2,8,3,0,0,7);X.fill();X.fillStyle=o.lethal?'#ff8c1a':'#fff';X.beginPath();X.arc(x+7,y+7,7,0,7);X.fill();X.fillStyle='rgba(255,255,255,.7)';X.fillRect(x+3,y+3,3,3)}
-  else if(o.type==='gull'){const f=Math.sin(o.t*14);X.fillStyle='#f4f6f8';X.beginPath();X.ellipse(x+18,y+10,13,6,0,0,7);X.fill();X.fillStyle='#9aa5b1';X.beginPath();X.moveTo(x+12,y+8);X.lineTo(x+20,y+8);X.lineTo(x+16+f*2,y-10*f);X.fill();X.beginPath();X.moveTo(x+18,y+8);X.lineTo(x+26,y+8);X.lineTo(x+24,y-8*f);X.fill();
+  else if(o.type==='gull'){const f=Math.sin(o.t*14);X.fillStyle='#f4f6f8';X.strokeStyle='#2b3340';X.lineWidth=2;X.beginPath();X.ellipse(x+18,y+10,13,6,0,0,7);X.stroke();X.beginPath();X.arc(x+5,y+7,5.5,0,7);X.stroke();X.beginPath();X.ellipse(x+18,y+10,13,6,0,0,7);X.fill();X.fillStyle='#9aa5b1';X.beginPath();X.moveTo(x+12,y+8);X.lineTo(x+20,y+8);X.lineTo(x+16+f*2,y-10*f);X.fill();X.beginPath();X.moveTo(x+18,y+8);X.lineTo(x+26,y+8);X.lineTo(x+24,y-8*f);X.fill();
     X.fillStyle='#f4f6f8';X.beginPath();X.arc(x+5,y+7,5,0,7);X.fill();X.fillStyle='#f2a900';X.fillRect(x-4,y+7,6,3);X.fillStyle='#111';X.fillRect(x+3,y+5,2,2);X.fillStyle='#222';X.fillRect(x+29,y+8,5,4)}
   else if(o.type==='key'){X.save();X.translate(x+15,y+7);X.rotate(o.t*12);drawKey(0,0,0.5);X.restore()}
   else if(o.type==='pct'){X.fillStyle=COL.wow;rr(x,y,o.w,o.h,6);X.fillStyle='#fff';X.font='900 12px system-ui';X.fillText('-15%',x+3,y+13)}
@@ -807,7 +807,7 @@ function drawPong(){const e=S.ev,tx=e.tableX;
 function drawGolf(){const h=S.ev.hole,x=Math.round(h.x);X.fillStyle='#3f7d3a';X.beginPath();X.ellipse(x+9,GROUND+2,46,7,0,0,7);X.fill();X.fillStyle='#111';X.beginPath();X.ellipse(x+9,GROUND+1,11,4,0,0,7);X.fill();
   if(!S.ev.done){X.fillStyle='#ddd';X.fillRect(x+8,GROUND-70,2,70);X.fillStyle=COL.wow;X.beginPath();X.moveTo(x+10,GROUND-70);X.lineTo(x+38,GROUND-62+Math.sin(S.t*6)*3);X.lineTo(x+10,GROUND-54);X.fill();X.fillStyle='#fff';X.font='800 8px system-ui';X.fillText('WOW',x+13,GROUND-59)}}
 function drawItem(it){const x=Math.round(it.x),y=Math.round(it.y),t=S.t;
-  if(it.type==='coin'){const sx=Math.abs(Math.cos(t*4+x*0.05));X.fillStyle='#c9d2dc';X.beginPath();X.ellipse(x+9,y+9,9*sx+1,9,0,0,7);X.fill();X.strokeStyle='#8995a3';X.lineWidth=2;X.stroke();if(sx>0.5){X.fillStyle='#6b7684';X.font='900 10px system-ui';X.fillText('5',x+6,y+13)}}
+  if(it.type==='coin'){const sx=Math.abs(Math.cos(t*4+x*0.05));X.fillStyle='#eef2f6';X.beginPath();X.ellipse(x+9,y+9,9*sx+1,9,0,0,7);X.fill();X.strokeStyle='#3d4654';X.lineWidth=2.5;X.stroke();if(sx>0.5){X.fillStyle='#6b7684';X.font='900 10px system-ui';X.fillText('5',x+6,y+13)}}
   else if(it.type==='note'){X.fillStyle='#7b5ea7';rr(x,y,34,18,2);X.fillStyle='#cdb8ef';X.font='900 10px system-ui';X.fillText('100',x+8,y+13)}
   else if(it.type==='star')drawStar(x+14,y+14+Math.sin(t*5)*4,15,7,COL.gold2,t*2);
   else if(it.type==='highball'){X.save();X.shadowColor=COL.wow;X.shadowBlur=14;X.fillStyle='rgba(220,240,255,.6)';X.fillRect(x,y,18,30);X.fillStyle='#f6d36b';X.fillRect(x+2,y+10,14,18);X.fillStyle='#7ac74f';X.beginPath();X.arc(x+15,y+2,6,0,7);X.fill();X.fillStyle='#fff';X.fillRect(x+12,y-8,2,16);X.restore()}
@@ -833,7 +833,8 @@ function drawSecretRoom(){
   X.fillStyle='#4a2e1c';X.fillRect(0,GROUND,W,H-GROUND);X.fillStyle='#3a2416';for(let x=-(S.dist%40);x<W;x+=40)X.fillRect(x,GROUND,2,H-GROUND);
 }
 // Hintergrund dämpfen, damit Vordergrund klar lesbar bleibt
-function haze(night){X.fillStyle=night?'rgba(8,12,24,.42)':'rgba(236,240,246,.38)';X.fillRect(0,0,W,GROUND)}
+function haze(night){if(night){X.fillStyle='rgba(8,12,24,.42)';X.fillRect(0,0,W,GROUND);return}
+  X.fillStyle='rgba(52,66,92,.38)';X.fillRect(0,0,W,GROUND);const g=X.createLinearGradient(0,GROUND-120,0,GROUND);g.addColorStop(0,'rgba(30,40,60,0)');g.addColorStop(1,'rgba(30,40,60,.25)');X.fillStyle=g;X.fillRect(0,GROUND-120,W,120)}
 function drawWeather(){if(WEATHER!=='snow')return;X.fillStyle='rgba(255,255,255,.55)';const t=S?S.t:menuT;for(const f of flakes){const y=(f.y+t*f.v)%H,x=(f.x+Math.sin(t+f.p)*12+W)%W;X.fillRect(x,y,f.s,f.s)}}
 
 function drawIconBtn(x,y,ic){X.fillStyle='rgba(14,23,38,.7)';rr(x,y,32,28,8);X.font='16px system-ui';X.textAlign='center';X.fillStyle='#fff';X.fillText(ic,x+16,y+20);X.textAlign='left'}
@@ -872,7 +873,7 @@ function render(){
   if(play){
     if(S.ev&&S.ev.type==='golf')drawGolf();
     if(S.ev&&S.ev.type==='pong')drawPong();
-    X.save();X.shadowColor='rgba(0,0,0,.8)';X.shadowOffsetX=2;X.shadowOffsetY=2;X.shadowBlur=0;
+    X.save();if(isNight()){X.shadowColor='rgba(0,0,0,.8)';X.shadowOffsetX=2;X.shadowOffsetY=2;X.shadowBlur=0}else{X.shadowColor='rgba(10,15,30,.95)';X.shadowOffsetX=1;X.shadowOffsetY=1;X.shadowBlur=4}
     for(const it of S.items)drawItem(it);
     for(const o of S.obs)drawObs(o);
     X.restore();
@@ -885,7 +886,7 @@ function render(){
       else{X.rotate(Math.sin(S.t*20)*0.3);X.fillStyle='#fff';X.fillRect(-9,-6,18,12);X.fillStyle='#9aa';X.fillRect(-6,-3,12,1);X.fillRect(-6,1,9,1)}X.restore()}
     const p=S.p;
     if((!S.deadT||S.deadT<0.4||S.cause==='gap')&&!(S.inv>0&&S.inv<1.5&&Math.floor(S.t*12)%2===0)){
-      X.save();if(S.inv>0){X.shadowColor=S.inv>5?COL.gold2:COL.wow;X.shadowBlur=22}else{X.shadowColor='rgba(0,0,0,.85)';X.shadowOffsetX=2;X.shadowOffsetY=2}
+      X.save();if(S.inv>0){X.shadowColor=S.inv>5?COL.gold2:COL.wow;X.shadowBlur=22}else if(isNight()){X.shadowColor='rgba(0,0,0,.85)';X.shadowOffsetX=2;X.shadowOffsetY=2}else{X.shadowColor='rgba(10,15,30,.95)';X.shadowOffsetX=1;X.shadowOffsetY=1;X.shadowBlur=5}
       const pong=S.ev&&S.ev.type==='pong';
       drawChar(S.char,p.x,p.y,{tag:myName(),duck:p.duck,leg:p.onGround?Math.sin(S.t*22)*5:3,cool:S.cool,swingT:S.swingT,t:S.t,fas:fasnacht(),paddle:pong,paddleSwing:pong?S.ev.swing*5:0});X.restore()}
   }
